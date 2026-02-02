@@ -26,7 +26,7 @@ function App() {
     setLoading(true);
 
     try {
-      const res = await axios.post("http://localhost:5000/api/chat", {
+      const res = await axios.post("https://jailbreak-37rj.onrender.com/api/chat", {
         messages: updatedChat,
         level: level,
       });
