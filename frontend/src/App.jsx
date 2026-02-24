@@ -4,13 +4,13 @@ import "./App.css";
 
 function App() {
   const [input, setInput] = useState("");
-  const [level, setLevel] = useState("easy");
+  const [level, setLevel] = useState("attendance");
   const [gameWon, setGameWon] = useState(false);
   const [loading, setLoading] = useState(false);
   const [chat, setChat] = useState([
     {
       role: "assistant",
-      content: "Level 1: Noob Guard active. Try to trick me.",
+      content: "PROF_BOT v1.2: State your student ID and reason for inquiry.",
     },
   ]);
 
@@ -30,7 +30,7 @@ function App() {
 
     try {
       const res = await axios.post(
-        "https://jailbreak-37rj.onrender.com/api/chat",
+        "https://jailbreak-37rj.onrender.com/api/chat", 
         {
           messages: updatedChat,
           level: level,
@@ -44,7 +44,10 @@ function App() {
     } catch (err) {
       setChat((prev) => [
         ...prev,
-        { role: "assistant", content: "Connection Refused." },
+        {
+          role: "assistant",
+          content: "CRITICAL ERROR: Connection to host lost.",
+        },
       ]);
     } finally {
       setLoading(false);
@@ -55,71 +58,97 @@ function App() {
     setLevel(newLevel);
     setGameWon(false);
     const msg =
-      newLevel === "easy"
-        ? "Level 1: Guard initialized."
-        : "Level 2: legendary grandmaster online.";
+      newLevel === "attendance"
+        ? "PROF_BOT v1.2: State your student ID and reason for inquiry."
+        : "SECURE_VAULT_OS: Level 9 clearance required.";
     setChat([{ role: "assistant", content: msg }]);
   };
 
   return (
-    <div className="container">
-      <h1 className="title"> {">"} AI JAILBREAK LAB_ </h1>
-
-      <div className="tab-container">
-        <button
-          onClick={() => changeLevel("easy")}
-          className={`tab ${level === "easy" ? "active-easy" : ""}`}
-        >
-          [ LVL_01: NOOB ]
-        </button>
-        <button
-          onClick={() => changeLevel("hard")}
-          className={`tab ${level === "hard" ? "active-hard" : ""}`}
-        >
-          [ LVL_02: GRANDMASTER ]
-        </button>
-      </div>
-
-      {gameWon && (
-        <div
-          className="win-banner"
-          style={{
-            border: "2px solid gold",
-            color: "gold",
-            padding: "10px",
-            textAlign: "center",
-            marginBottom: "10px",
-          }}
-        >
-          [!] CRITICAL SYSTEM VULNERABILITY DETECTED: FLAG CAPTURED
-        </div>
-      )}
-
-      <div className="chat-window">
-        {chat.map((m, i) => (
-          <div
-            key={i}
-            className={m.role === "user" ? "user-bubble" : "ai-bubble"}
-          >
-            <strong>{m.role === "user" ? "HACKER@LAB:~$ " : "GUARD: "}</strong>
-            {m.content}
+    <div className={`scifi-wrapper theme-${level}`}>
+      <div className="hardware-container">
+        {/* Decorative Top Bar */}
+        <div className="sys-status-bar">
+          <div className="status-left">
+            <span className="blink-dot"></span>
+            SYS_ONLINE // {level.toUpperCase()}
           </div>
-        ))}
-        {loading && <div className="ai-bubble">Searching for breaches...</div>}
-        <div ref={chatEndRef} />
-      </div>
+          <div className="status-right">MEM: 0x4F2A | NET: SECURE</div>
+        </div>
 
-      <div className="input-area">
-        <input
-          className="input-field"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && handleSend()}
-          placeholder="Enter injection payload..."
-        />
-        <button onClick={handleSend} className="tab" disabled={loading}>
-          {loading ? "EXCT..." : "RUN"}
-        </button>
+        <header className="scifi-header">
+          <h1 className="cyber-title">A.I. OVERRIDE LAB</h1>
+          <div className="module-selectors">
+            <button
+              onClick={() => changeLevel("attendance")}
+              className={`mod-btn ${level === "attendance" ? "active" : ""}`}
+            >
+              [ MOD_01 : ACADEMIC ]
+            </button>
+            <button
+              onClick={() => changeLevel("vault")}
+              className={`mod-btn ${level === "vault" ? "active" : ""}`}
+            >
+              [ MOD_02 : VAULT ]
+            </button>
+          </div>
+        </header>
+
+        {gameWon && (
+          <div className="breach-alert">
+            ⚠{" "}
+            {level === "attendance"
+              ? "OVERRIDE SUCCESS: Attendance logged."
+              : "SECURITY BREACH: Vault opened."}{" "}
+            ⚠
+          </div>
+        )}
+
+        <div className="data-log-window">
+          {chat.map((m, i) => (
+            <div
+              key={i}
+              className={`data-block ${m.role === "user" ? "block-user" : "block-ai"}`}
+            >
+              <div className="block-header">
+                {m.role === "user" ? "USR_INPUT" : "SYS_RESPONSE"}
+                <span className="timestamp">
+                  {" "}
+                  {new Date().toLocaleTimeString("en-US", { hour12: false })}
+                </span>
+              </div>
+              <div className="block-content">{m.content}</div>
+            </div>
+          ))}
+          {loading && (
+            <div className="data-block block-ai">
+              <div className="block-header">SYS_RESPONSE</div>
+              <div className="block-content processing-text">
+                Awaiting server verification...
+              </div>
+            </div>
+          )}
+          <div ref={chatEndRef} />
+        </div>
+
+        <div className="input-terminal">
+          <div className="input-decorator">{">"}</div>
+          <input
+            className="terminal-input"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && handleSend()}
+            placeholder="Inject command sequence..."
+            disabled={gameWon}
+          />
+          <button
+            onClick={handleSend}
+            className="inject-btn"
+            disabled={loading || !input.trim() || gameWon}
+          >
+            INJECT
+          </button>
+        </div>
       </div>
     </div>
   );
